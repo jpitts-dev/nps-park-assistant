@@ -1,7 +1,7 @@
 # NPS Park Assistant
  
 A question-answering assistant for Utah's five national parks (Zion, Bryce Canyon, Arches, Canyonlands, and Capitol Reef). 
-It answers visitor questions using official National Park Service data, cites its sources, and says when it does not know.
+It answers user questions using official National Park Service data, cites its sources, and says when it does not know.
  
 Built with retrieval-augmented generation (RAG) and a local LLM running on GPU, with an evaluation framework that 
 measures retrieval quality, answer accuracy, and hallucination.
@@ -9,13 +9,28 @@ measures retrieval quality, answer accuracy, and hallucination.
 ---
 ### **Status:** 
 
-In progress
+In progress: M2 (data collection)
 
 See [DESIGN.md](DESIGN.md) for the full plan.
 
 ---
 ## Data Source and License
 Data comes from the U.S. National Park Service Data API. Code is released under the MIT License.
+
+---
+## Data Quality Notes
+Issues found in the NPS source data. These are documented rather than silently fixed, 
+and some are used as evaluation questions.
+
+- **Zion "Entrance - Snowmobile" ($20):** the description is copied from "Entrance - Per 
+Person" (it mentions bicyclists, hikers, and pedestrians). 
+  - To be used as an evaluation question 
+to test whether the system repeats bad source data.
+- **Repeated commercial fee definitions:** four commercial entrance fees share the same 
+long definition
+  - May produce near-duplicate chunks during retrieval.
+- **Raw newlines:** some fee descriptions contain `\n\n`. 
+  - To be handled during cleaning (M3).
 
 ---
 ## How It Works
@@ -70,3 +85,17 @@ enough to sanity-check answers
 on GPU (5.3 GB of 16 GB VRAM)
 - Noted the 4096-token default context window as a constraint for chunk size and number of retrieved chunks
 - Wrote DESIGN.md with architecture, evaluation plan, and milestones
+
+### Session 1: Data Collection
+**Date: December 19, 2026**
+
+- Explored the NPS `/parks` response for Zion: top-level keys are `total`, `limit`, 
+`start`, and `data` (always a list, even for one park)
+- Sorted fields into content for answering questions (description, entranceFees, 
+operatingHours, weatherInfo, etc.), metadata for citations and filtering (fullName, 
+parkCode, url), and fields to skip (images, ids, lat/long)
+- Noted that endpoints like `/thingstodo` and `/alerts` need pagination (`start` offset) 
+or data gets silently missed
+- Turned each Zion entrance fee into a document: a standalone sentence that includes the 
+park name, plus metadata (`park_code`, `park_name`, `category`, `url`). 10 documents built
+- Found data quality issues in the NPS data (see Data Quality Notes)
