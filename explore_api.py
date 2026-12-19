@@ -47,16 +47,27 @@ if SHOW_RAW:
 # --- Build entrance fee documents ---
 # One doc per fee. Park name goes in the text so each chunk makes sense on its
 # own after retrieval
-docs = []
-for fee in park["entranceFees"]:
-    text = f"{park['fullName']}, {fee['title']} ${fee['cost']}. {fee['description']}"
-    doc = {
-        "text": text,
-        "park_code": park["parkCode"],
-        "park_name": park["fullName"],
-        "category": "entrance_fees",
-        "url": park["url"],
-    }
-    docs.append(doc)
+def build_fee_docs(park):
+    """
+    Turn one park record's entrance fees into a list of document dicts.
+    """
+    docs = []
 
-print(f"Built {len(docs)} entrance fee documents")
+    for fee in park["entranceFees"]:
+        text = f"{park['fullName']}, {fee['title']} ${fee['cost']}. {fee['description']}"
+
+        doc = {
+            "text": text,
+            "park_code": park["parkCode"],
+            "park_name": park["fullName"],
+            "category": "entrance_fees",
+            "url": park["url"],
+        }
+
+        docs.append(doc)
+
+    return docs
+
+fee_docs = build_fee_docs(park)
+print(f"Built {len(fee_docs)} entrance fee documents")
+
