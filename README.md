@@ -31,6 +31,8 @@ long definition
   - May produce near-duplicate chunks during retrieval.
 - **Raw newlines:** some fee descriptions contain `\n\n`. 
   - To be handled during cleaning (M3).
+- **Curly apostrophes:** some text uses `’` instead of `'` (e.g. "Zion’s").
+  - To be normalized during cleaning (M3), so exact-match grading works.
 
 ---
 ## How It Works
@@ -99,3 +101,10 @@ or data gets silently missed
 - Turned each Zion entrance fee into a document: a standalone sentence that includes the 
 park name, plus metadata (`park_code`, `park_name`, `category`, `url`). 10 documents built
 - Found data quality issues in the NPS data (see Data Quality Notes)
+- Wrapped fee logic in `build_fee_docs(park)` and added a `make_doc` helper so all
+document dicts share one structure
+- Generalized single-string fields (description, weatherInfo, directionsInfo) into one
+`build_text_docs(park, field, category)` function; category is added to the text
+prefix to help retrieval
+- Found that passing a list field (operatingHours) to the string builder silently
+produced raw Python list text; list fields need their own builders
