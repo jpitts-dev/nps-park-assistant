@@ -85,10 +85,9 @@ def build_text_docs(park, field, category):
 
 
 def main():
-    print("\nexplore_api.py: main()")
-    # # Entrance Fee Documents
-    # fee_docs = build_fee_docs(park)
-    # print(f"Built {len(fee_docs)} entrance fee documents")
+    # Entrance Fee Documents
+    fee_docs = build_fee_docs(park)
+    print(f"Built {len(fee_docs)} entrance fee documents")
 
     # Text Documents
     desc_docs = build_text_docs(park, field="description", category="description")
