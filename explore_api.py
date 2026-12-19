@@ -72,14 +72,14 @@ def build_fee_docs(park):
     return docs
 
 
-# --- Build park description documents ---
-def build_description_docs(park):
+# --- Build text documents ---
+def build_text_docs(park, field, category):
     """
-    Turn one park record's description into a list of document dicts.
+    Turn one single-string field of a park record into a list of document dicts.
     """
     docs = []
-    text = f"{park['fullName']}: {park['description']}"
-    doc = make_doc(park, text, "description")
+    text = f"{park['fullName']}, {category}: {park[field]}"
+    doc = make_doc(park, text, category)
     docs.append(doc)
     return docs
 
@@ -89,11 +89,19 @@ def main():
     # # Entrance Fee Documents
     # fee_docs = build_fee_docs(park)
     # print(f"Built {len(fee_docs)} entrance fee documents")
-    #
-    # # Description Doc
-    # desc_docs = build_description_docs(park)
-    # print(f"Built {len(desc_docs)} description documents")
-    # print(desc_docs[0]["text"])
+
+    # Text Documents
+    desc_docs = build_text_docs(park, field="description", category="description")
+    print(f"Built {len(desc_docs)} description documents")
+    print(desc_docs[0]["text"])
+
+    weather_docs = build_text_docs(park, field="weatherInfo", category="weather")
+    print(f"Built {len(weather_docs)} weather documents")
+    print(weather_docs[0]["text"])
+
+    directions_docs = build_text_docs(park, field="directionsInfo", category="directions")
+    print(f"Built {len(directions_docs)} directions documents")
+    print(directions_docs[0]["text"])
 
 
 
