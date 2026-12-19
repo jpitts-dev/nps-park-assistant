@@ -44,30 +44,58 @@ if SHOW_RAW:
         print(f"\n===== {field} =====")
         print(json.dumps(park[field], indent=2)[:1500])
 
+
+# --- Build document dictionary ---
+def make_doc(park, text, category):
+    """
+    Build one document dict from a park record, text, and category.
+    """
+    return {
+        "text": text,
+        "park_code": park["parkCode"],
+        "park_name": park["fullName"],
+        "category": category,
+        "url": park["url"],
+    }
+
+
 # --- Build entrance fee documents ---
-# One doc per fee. Park name goes in the text so each chunk makes sense on its
-# own after retrieval
 def build_fee_docs(park):
     """
     Turn one park record's entrance fees into a list of document dicts.
     """
     docs = []
-
     for fee in park["entranceFees"]:
         text = f"{park['fullName']}, {fee['title']} ${fee['cost']}. {fee['description']}"
-
-        doc = {
-            "text": text,
-            "park_code": park["parkCode"],
-            "park_name": park["fullName"],
-            "category": "entrance_fees",
-            "url": park["url"],
-        }
-
+        doc = make_doc(park, text, "entrance_fees")
         docs.append(doc)
-
     return docs
 
-fee_docs = build_fee_docs(park)
-print(f"Built {len(fee_docs)} entrance fee documents")
 
+# --- Build park description documents ---
+def build_description_docs(park):
+    """
+    Turn one park record's description into a list of document dicts.
+    """
+    docs = []
+    text = f"{park['fullName']}: {park['description']}"
+    doc = make_doc(park, text, "description")
+    docs.append(doc)
+    return docs
+
+
+def main():
+    print("\nexplore_api.py: main()")
+    # # Entrance Fee Documents
+    # fee_docs = build_fee_docs(park)
+    # print(f"Built {len(fee_docs)} entrance fee documents")
+    #
+    # # Description Doc
+    # desc_docs = build_description_docs(park)
+    # print(f"Built {len(desc_docs)} description documents")
+    # print(desc_docs[0]["text"])
+
+
+
+if __name__ == "__main__":
+    main()
